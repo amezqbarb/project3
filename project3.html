@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Barbara Amezquita">
+
+<title>Project 3: Customer Segmentation, Retention Modeling, and Marketing Allocation</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="project3_files/libs/clipboard/clipboard.min.js"></script>
+<script src="project3_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="project3_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="project3_files/libs/quarto-html/popper.min.js"></script>
+<script src="project3_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="project3_files/libs/quarto-html/anchor.min.js"></script>
+<link href="project3_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="project3_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="project3_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="project3_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="project3_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#executive-summary" id="toc-executive-summary" class="nav-link active" data-scroll-target="#executive-summary">Executive Summary</a></li>
+  <li><a href="#marketing-strategy-and-1-million-budget-allocation" id="toc-marketing-strategy-and-1-million-budget-allocation" class="nav-link" data-scroll-target="#marketing-strategy-and-1-million-budget-allocation">Marketing Strategy and $1 Million Budget Allocation</a>
+  <ul class="collapse">
+  <li><a href="#recommended-budget-allocation" id="toc-recommended-budget-allocation" class="nav-link" data-scroll-target="#recommended-budget-allocation">Recommended Budget Allocation</a></li>
+  <li><a href="#marketing-strategy-by-customer-segment" id="toc-marketing-strategy-by-customer-segment" class="nav-link" data-scroll-target="#marketing-strategy-by-customer-segment">Marketing Strategy by Customer Segment</a>
+  <ul class="collapse">
+  <li><a href="#occasional-customers-350000-35" id="toc-occasional-customers-350000-35" class="nav-link" data-scroll-target="#occasional-customers-350000-35">Occasional Customers — $350,000 (35%)</a></li>
+  <li><a href="#high-value-engaged-customers-250000-25" id="toc-high-value-engaged-customers-250000-25" class="nav-link" data-scroll-target="#high-value-engaged-customers-250000-25">High-Value Engaged Customers — $250,000 (25%)</a></li>
+  <li><a href="#infrequent-large-basket-customers-200000-20" id="toc-infrequent-large-basket-customers-200000-20" class="nav-link" data-scroll-target="#infrequent-large-basket-customers-200000-20">Infrequent Large-Basket Customers — $200,000 (20%)</a></li>
+  <li><a href="#vip-loyal-customers-150000-15" id="toc-vip-loyal-customers-150000-15" class="nav-link" data-scroll-target="#vip-loyal-customers-150000-15">VIP Loyal Customers — $150,000 (15%)</a></li>
+  <li><a href="#lapsed-low-engagement-customers-50000-5" id="toc-lapsed-low-engagement-customers-50000-5" class="nav-link" data-scroll-target="#lapsed-low-engagement-customers-50000-5">Lapsed Low-Engagement Customers — $50,000 (5%)</a></li>
+  </ul></li>
+  <li><a href="#why-the-allocation-is-not-equal" id="toc-why-the-allocation-is-not-equal" class="nav-link" data-scroll-target="#why-the-allocation-is-not-equal">Why the Allocation Is Not Equal</a></li>
+  <li><a href="#why-the-highest-return-segment-does-not-receive-the-most-money" id="toc-why-the-highest-return-segment-does-not-receive-the-most-money" class="nav-link" data-scroll-target="#why-the-highest-return-segment-does-not-receive-the-most-money">Why the Highest-Return Segment Does Not Receive the Most Money</a></li>
+  <li><a href="#assumptions-and-additional-information" id="toc-assumptions-and-additional-information" class="nav-link" data-scroll-target="#assumptions-and-additional-information">Assumptions and Additional Information</a></li>
+  <li><a href="#measuring-campaign-success" id="toc-measuring-campaign-success" class="nav-link" data-scroll-target="#measuring-campaign-success">Measuring Campaign Success</a></li>
+  <li><a href="#testing-whether-marketing-caused-additional-purchases" id="toc-testing-whether-marketing-caused-additional-purchases" class="nav-link" data-scroll-target="#testing-whether-marketing-caused-additional-purchases">Testing Whether Marketing Caused Additional Purchases</a></li>
+  </ul></li>
+  <li><a href="#data-and-customer-level-feature-construction" id="toc-data-and-customer-level-feature-construction" class="nav-link" data-scroll-target="#data-and-customer-level-feature-construction">Data and Customer-Level Feature Construction</a>
+  <ul class="collapse">
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+  <li><a href="#feature-and-holdout-periods" id="toc-feature-and-holdout-periods" class="nav-link" data-scroll-target="#feature-and-holdout-periods">Feature and Holdout Periods</a></li>
+  <li><a href="#customer-features" id="toc-customer-features" class="nav-link" data-scroll-target="#customer-features">Customer Features</a></li>
+  <li><a href="#retention-outcome" id="toc-retention-outcome" class="nav-link" data-scroll-target="#retention-outcome">Retention Outcome</a></li>
+  </ul></li>
+  <li><a href="#pca-and-interpretation-of-customer-behavior-dimensions" id="toc-pca-and-interpretation-of-customer-behavior-dimensions" class="nav-link" data-scroll-target="#pca-and-interpretation-of-customer-behavior-dimensions">PCA and Interpretation of Customer-Behavior Dimensions</a>
+  <ul class="collapse">
+  <li><a href="#pca-preparation" id="toc-pca-preparation" class="nav-link" data-scroll-target="#pca-preparation">PCA Preparation</a></li>
+  <li><a href="#explained-variance" id="toc-explained-variance" class="nav-link" data-scroll-target="#explained-variance">Explained Variance</a></li>
+  <li><a href="#principal-component-interpretation" id="toc-principal-component-interpretation" class="nav-link" data-scroll-target="#principal-component-interpretation">Principal Component Interpretation</a>
+  <ul class="collapse">
+  <li><a href="#pc1-overall-customer-engagement-and-value" id="toc-pc1-overall-customer-engagement-and-value" class="nav-link" data-scroll-target="#pc1-overall-customer-engagement-and-value">PC1: Overall Customer Engagement and Value</a></li>
+  <li><a href="#pc2-average-basket-size" id="toc-pc2-average-basket-size" class="nav-link" data-scroll-target="#pc2-average-basket-size">PC2: Average Basket Size</a></li>
+  <li><a href="#pc3-recency-of-customer-activity" id="toc-pc3-recency-of-customer-activity" class="nav-link" data-scroll-target="#pc3-recency-of-customer-activity">PC3: Recency of Customer Activity</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#k-means-clustering-and-selection-of-k" id="toc-k-means-clustering-and-selection-of-k" class="nav-link" data-scroll-target="#k-means-clustering-and-selection-of-k">K-Means Clustering and Selection of K</a>
+  <ul class="collapse">
+  <li><a href="#choosing-the-number-of-clusters" id="toc-choosing-the-number-of-clusters" class="nav-link" data-scroll-target="#choosing-the-number-of-clusters">Choosing the Number of Clusters</a>
+  <ul class="collapse">
+  <li><a href="#elbow-method" id="toc-elbow-method" class="nav-link" data-scroll-target="#elbow-method">Elbow Method</a></li>
+  <li><a href="#silhouette-method" id="toc-silhouette-method" class="nav-link" data-scroll-target="#silhouette-method">Silhouette Method</a></li>
+  </ul></li>
+  <li><a href="#comparison-of-candidate-cluster-solutions" id="toc-comparison-of-candidate-cluster-solutions" class="nav-link" data-scroll-target="#comparison-of-candidate-cluster-solutions">Comparison of Candidate Cluster Solutions</a></li>
+  <li><a href="#cluster-stability" id="toc-cluster-stability" class="nav-link" data-scroll-target="#cluster-stability">Cluster Stability</a></li>
+  <li><a href="#final-k-means-solution" id="toc-final-k-means-solution" class="nav-link" data-scroll-target="#final-k-means-solution">Final K-Means Solution</a></li>
+  </ul></li>
+  <li><a href="#from-clusters-to-meaningful-business-segments" id="toc-from-clusters-to-meaningful-business-segments" class="nav-link" data-scroll-target="#from-clusters-to-meaningful-business-segments">From Clusters to Meaningful Business Segments</a>
+  <ul class="collapse">
+  <li><a href="#segment-profiles" id="toc-segment-profiles" class="nav-link" data-scroll-target="#segment-profiles">Segment Profiles</a></li>
+  <li><a href="#segment-interpretation-and-marketing-actions" id="toc-segment-interpretation-and-marketing-actions" class="nav-link" data-scroll-target="#segment-interpretation-and-marketing-actions">Segment Interpretation and Marketing Actions</a>
+  <ul class="collapse">
+  <li><a href="#vip-loyal-customers" id="toc-vip-loyal-customers" class="nav-link" data-scroll-target="#vip-loyal-customers">VIP Loyal Customers</a></li>
+  <li><a href="#high-value-engaged-customers" id="toc-high-value-engaged-customers" class="nav-link" data-scroll-target="#high-value-engaged-customers">High-Value Engaged Customers</a></li>
+  <li><a href="#occasional-customers" id="toc-occasional-customers" class="nav-link" data-scroll-target="#occasional-customers">Occasional Customers</a></li>
+  <li><a href="#infrequent-large-basket-customers" id="toc-infrequent-large-basket-customers" class="nav-link" data-scroll-target="#infrequent-large-basket-customers">Infrequent Large-Basket Customers</a></li>
+  <li><a href="#lapsed-low-engagement-customers" id="toc-lapsed-low-engagement-customers" class="nav-link" data-scroll-target="#lapsed-low-engagement-customers">Lapsed Low-Engagement Customers</a></li>
+  </ul></li>
+  <li><a href="#segment-visualization" id="toc-segment-visualization" class="nav-link" data-scroll-target="#segment-visualization">Segment Visualization</a></li>
+  </ul></li>
+  <li><a href="#logistic-regression-for-future-return" id="toc-logistic-regression-for-future-return" class="nav-link" data-scroll-target="#logistic-regression-for-future-return">Logistic Regression for Future Return</a>
+  <ul class="collapse">
+  <li><a href="#model-preparation" id="toc-model-preparation" class="nav-link" data-scroll-target="#model-preparation">Model Preparation</a></li>
+  <li><a href="#baseline-logistic-regression" id="toc-baseline-logistic-regression" class="nav-link" data-scroll-target="#baseline-logistic-regression">Baseline Logistic Regression</a></li>
+  <li><a href="#model-evaluation" id="toc-model-evaluation" class="nav-link" data-scroll-target="#model-evaluation">Model Evaluation</a>
+  <ul class="collapse">
+  <li><a href="#confusion-matrix" id="toc-confusion-matrix" class="nav-link" data-scroll-target="#confusion-matrix">Confusion Matrix</a></li>
+  <li><a href="#roc-auc" id="toc-roc-auc" class="nav-link" data-scroll-target="#roc-auc">ROC-AUC</a></li>
+  </ul></li>
+  <li><a href="#probability-cutoff" id="toc-probability-cutoff" class="nav-link" data-scroll-target="#probability-cutoff">Probability Cutoff</a></li>
+  <li><a href="#calibration" id="toc-calibration" class="nav-link" data-scroll-target="#calibration">Calibration</a></li>
+  <li><a href="#performance-across-customer-segments" id="toc-performance-across-customer-segments" class="nav-link" data-scroll-target="#performance-across-customer-segments">Performance Across Customer Segments</a></li>
+  <li><a href="#pca-and-cluster-model-comparison" id="toc-pca-and-cluster-model-comparison" class="nav-link" data-scroll-target="#pca-and-cluster-model-comparison">PCA and Cluster Model Comparison</a></li>
+  <li><a href="#multicollinearity" id="toc-multicollinearity" class="nav-link" data-scroll-target="#multicollinearity">Multicollinearity</a></li>
+  <li><a href="#final-predicted-return-probabilities" id="toc-final-predicted-return-probabilities" class="nav-link" data-scroll-target="#final-predicted-return-probabilities">Final Predicted Return Probabilities</a></li>
+  </ul></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Project 3: Customer Segmentation, Retention Modeling, and Marketing Allocation</h1>
+<p class="subtitle lead">Using PCA, K-Means Clustering, and Logistic Regression to Make a $1 Million Marketing Decision</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Barbara Amezquita </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="executive-summary" class="level1">
+<h1>Executive Summary</h1>
+<p>This project analyzed customer behavior using the dunnhumby Complete Journey data to identify meaningful customer segments, predict future customer retention, and recommend how a fixed $1 million marketing budget should be allocated. Customer features were constructed using transactions from January through September 2017, while purchases from October through December were used to determine whether each household returned.</p>
+<p>Principal Component Analysis (PCA) reduced six related behavioral variables to three main dimensions representing overall customer engagement and value, average basket size, and recency. These three components explained approximately 96.9% of the total variation in customer behavior. K-means clustering was then applied to the PCA scores. After comparing multiple values of <code>k</code> using the elbow method, silhouette width, cluster size, stability, and business usefulness, five customer segments were selected: VIP Loyal Customers, High-Value Engaged Customers, Occasional Customers, Infrequent Large-Basket Customers, and Lapsed Low-Engagement Customers.</p>
+<p>Logistic regression was used to estimate the probability that each customer would return during the holdout period. The final PCA-based model achieved a test ROC-AUC of approximately 0.800. Predicted return rates varied substantially across segments, from 56.5% for Lapsed Low-Engagement Customers to 99.9% for VIP Loyal Customers.</p>
+<p>The recommended marketing strategy does not allocate the most money to customers with the highest predicted return probability. VIP customers are already extremely likely to return, while middle and growth-oriented customer groups provide more opportunity for marketing to change future behavior. The largest allocation, $350,000, is therefore directed toward Occasional Customers, followed by $250,000 for High-Value Engaged Customers, $200,000 for Infrequent Large-Basket Customers, $150,000 for VIP Loyal Customers, and $50,000 for Lapsed Low-Engagement Customers.</p>
+</section>
+<section id="marketing-strategy-and-1-million-budget-allocation" class="level1">
+<h1>Marketing Strategy and $1 Million Budget Allocation</h1>
+<section id="recommended-budget-allocation" class="level2">
+<h2 class="anchored" data-anchor-id="recommended-budget-allocation">Recommended Budget Allocation</h2>
+<p>The $1 million marketing budget was allocated using three primary considerations:</p>
+<ol type="1">
+<li><strong>Historical customer value:</strong> how much the segment has spent during the feature period.</li>
+<li><strong>Predicted return probability:</strong> how likely customers are to return without considering a new marketing intervention.</li>
+<li><strong>Growth or retention opportunity:</strong> whether additional marketing has a reasonable opportunity to change customer behavior.</li>
+</ol>
+<p>The allocation is intentionally unequal. A high predicted probability of returning does not necessarily indicate a high incremental marketing opportunity. Customers who are already almost certain to return may require less expensive marketing than customers whose behavior has greater room for improvement.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>budget_allocation <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">segment =</span> <span class="fu">c</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"VIP Loyal Customers"</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"High-Value Engaged Customers"</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Occasional Customers"</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Infrequent Large-Basket Customers"</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Lapsed Low-Engagement Customers"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">allocation =</span> <span class="fu">c</span>(</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="dv">150000</span>,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dv">250000</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dv">350000</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="dv">200000</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="dv">50000</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>budget_table <span class="ot">&lt;-</span> segment_predictions <span class="sc">|&gt;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    budget_allocation,</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"segment"</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">percent_budget =</span> allocation <span class="sc">/</span> <span class="dv">1000000</span> <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">marketing_action =</span> <span class="fu">case_when</span>(</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"VIP Loyal Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Loyalty rewards, recognition, early access, and personalized offers"</span>,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"High-Value Engaged Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Cross-selling and personalized offers to increase customer value"</span>,</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"Occasional Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Targeted promotions and frequency-building campaigns"</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"Infrequent Large-Basket Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Purchase reminders and incentives to increase shopping frequency"</span>,</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"Lapsed Low-Engagement Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Low-cost automated win-back communication"</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    <span class="at">justification =</span> <span class="fu">case_when</span>(</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"VIP Loyal Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Highest-value customers but already extremely likely to return, so focus on efficient retention rather than heavy discounts."</span>,</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"High-Value Engaged Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Valuable and highly engaged customers who should be protected while encouraging additional spending."</span>,</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"Occasional Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Largest segment with meaningful return potential and substantial room to increase frequency and customer value."</span>,</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"Infrequent Large-Basket Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Customers make relatively large purchases but shop infrequently, creating an opportunity to increase visit frequency."</span>,</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>      segment <span class="sc">==</span> <span class="st">"Lapsed Low-Engagement Customers"</span> <span class="sc">~</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Low historical value and lower predicted return make expensive marketing difficult to justify."</span></span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>budget_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 9
+  segment customers predicted_return_rate actual_return_rate mean_customer_value
+  &lt;chr&gt;       &lt;int&gt;                 &lt;dbl&gt;              &lt;dbl&gt;               &lt;dbl&gt;
+1 High-V…       645                  98.4               98.8               127. 
+2 Infreq…       126                  75.7               75.4                70.0
+3 Lapsed…       295                  56.5               57.6                11.1
+4 Occasi…      1118                  85.5               85.1                33.9
+5 VIP Lo…       144                  99.9               99.3               284. 
+# ℹ 4 more variables: allocation &lt;dbl&gt;, percent_budget &lt;dbl&gt;,
+#   marketing_action &lt;chr&gt;, justification &lt;chr&gt;</code></pre>
+</div>
+</div>
+<p>The recommended allocation is:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 13%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th style="text-align: right;">Customers</th>
+<th style="text-align: right;">Predicted Return</th>
+<th style="text-align: right;">Historical Value</th>
+<th style="text-align: right;">Allocation</th>
+<th style="text-align: right;">Budget Share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>VIP Loyal Customers</td>
+<td style="text-align: right;">144</td>
+<td style="text-align: right;">99.9%</td>
+<td style="text-align: right;">$284.00</td>
+<td style="text-align: right;">$150,000</td>
+<td style="text-align: right;">15%</td>
+</tr>
+<tr class="even">
+<td>High-Value Engaged Customers</td>
+<td style="text-align: right;">645</td>
+<td style="text-align: right;">98.4%</td>
+<td style="text-align: right;">$127.00</td>
+<td style="text-align: right;">$250,000</td>
+<td style="text-align: right;">25%</td>
+</tr>
+<tr class="odd">
+<td>Occasional Customers</td>
+<td style="text-align: right;">1,118</td>
+<td style="text-align: right;">85.5%</td>
+<td style="text-align: right;">$33.90</td>
+<td style="text-align: right;">$350,000</td>
+<td style="text-align: right;">35%</td>
+</tr>
+<tr class="even">
+<td>Infrequent Large-Basket Customers</td>
+<td style="text-align: right;">126</td>
+<td style="text-align: right;">75.7%</td>
+<td style="text-align: right;">$70.00</td>
+<td style="text-align: right;">$200,000</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr class="odd">
+<td>Lapsed Low-Engagement Customers</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">56.5%</td>
+<td style="text-align: right;">$11.10</td>
+<td style="text-align: right;">$50,000</td>
+<td style="text-align: right;">5%</td>
+</tr>
+<tr class="even">
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>2,328</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>$1,000,000</strong></td>
+<td style="text-align: right;"><strong>100%</strong></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="marketing-strategy-by-customer-segment" class="level2">
+<h2 class="anchored" data-anchor-id="marketing-strategy-by-customer-segment">Marketing Strategy by Customer Segment</h2>
+<section id="occasional-customers-350000-35" class="level3">
+<h3 class="anchored" data-anchor-id="occasional-customers-350000-35">Occasional Customers — $350,000 (35%)</h3>
+<p>Occasional Customers receive the largest allocation because they represent 1,118 households, or approximately 48% of the customer base. Their predicted return rate of 85.5% shows continued engagement, but their historical spending and shopping frequency remain substantially below those of the high-value segments.</p>
+<p>This combination creates an opportunity to increase future customer value. Marketing should focus on targeted promotions, relevant cross-selling, and campaigns designed to increase shopping frequency.</p>
+</section>
+<section id="high-value-engaged-customers-250000-25" class="level3">
+<h3 class="anchored" data-anchor-id="high-value-engaged-customers-250000-25">High-Value Engaged Customers — $250,000 (25%)</h3>
+<p>High-Value Engaged Customers are historically valuable and have a predicted return rate of 98.4%. The objective for this group is not simply to convince them to return, since most are already likely to do so. Instead, marketing should protect these relationships while attempting to increase future value through personalized offers and cross-selling.</p>
+</section>
+<section id="infrequent-large-basket-customers-200000-20" class="level3">
+<h3 class="anchored" data-anchor-id="infrequent-large-basket-customers-200000-20">Infrequent Large-Basket Customers — $200,000 (20%)</h3>
+<p>This segment has a predicted return rate of 75.7% and an average historical customer value of approximately $70. Most importantly, these customers have the largest average basket size despite shopping relatively infrequently.</p>
+<p>Marketing should therefore focus on increasing visit frequency through reminders, category-specific offers, and carefully targeted incentives. If these customers can be encouraged to shop more frequently while maintaining their relatively large baskets, they may provide meaningful growth potential.</p>
+</section>
+<section id="vip-loyal-customers-150000-15" class="level3">
+<h3 class="anchored" data-anchor-id="vip-loyal-customers-150000-15">VIP Loyal Customers — $150,000 (15%)</h3>
+<p>VIP Loyal Customers have the highest historical value and a predicted return rate of 99.9%. These relationships should be protected, but the segment does not receive the largest allocation because these customers are already extremely likely to return.</p>
+<p>The strategy should emphasize loyalty benefits, recognition, personalized recommendations, and exclusive experiences rather than unnecessary discounts that could reduce profitability without meaningfully changing behavior.</p>
+</section>
+<section id="lapsed-low-engagement-customers-50000-5" class="level3">
+<h3 class="anchored" data-anchor-id="lapsed-low-engagement-customers-50000-5">Lapsed Low-Engagement Customers — $50,000 (5%)</h3>
+<p>Lapsed Low-Engagement Customers have the lowest historical value and the lowest predicted return probability at 56.5%. Their average recency of approximately 154 days also indicates substantial disengagement.</p>
+<p>The company should maintain inexpensive contact through automated email or digital win-back campaigns while limiting expensive incentives. Larger investments should only be made if experimentation demonstrates that these customers can be profitably reactivated.</p>
+</section>
+</section>
+<section id="why-the-allocation-is-not-equal" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-allocation-is-not-equal">Why the Allocation Is Not Equal</h2>
+<p>An equal allocation would assume that all five segments have similar value, retention risk, growth potential, and responsiveness to marketing. The analysis provides strong evidence that these assumptions are not reasonable.</p>
+<p>For example, VIP Loyal Customers have a predicted return probability of 99.9%, while Lapsed Low-Engagement Customers have a predicted return probability of only 56.5%. Historical customer value also ranges from approximately $11 among Lapsed Low-Engagement Customers to $284 among VIP Loyal Customers.</p>
+<p>The allocation therefore balances customer value with the opportunity for marketing to change future behavior.</p>
+</section>
+<section id="why-the-highest-return-segment-does-not-receive-the-most-money" class="level2">
+<h2 class="anchored" data-anchor-id="why-the-highest-return-segment-does-not-receive-the-most-money">Why the Highest-Return Segment Does Not Receive the Most Money</h2>
+<p>VIP Loyal Customers have the highest predicted return rate at 99.9%, but they receive only 15% of the marketing budget.</p>
+<p>Predicted return probability measures how likely a customer is to return; it does not measure whether marketing will <strong>cause</strong> the customer to return. Spending heavily on customers who would have returned without additional marketing may produce little incremental benefit.</p>
+<p>For this reason, more of the budget is directed toward segments such as Occasional Customers and Infrequent Large-Basket Customers, where there is greater room for customer behavior to change.</p>
+</section>
+<section id="assumptions-and-additional-information" class="level2">
+<h2 class="anchored" data-anchor-id="assumptions-and-additional-information">Assumptions and Additional Information</h2>
+<p>The recommended allocation assumes that historical purchasing behavior is informative about future customer value and that the five customer segments differ in their potential responsiveness to marketing. It also assumes that marketing costs are reasonably similar across customers within each segment. Because the available data measure purchasing behavior rather than the causal effect of marketing, predicted return probability should not be interpreted as expected marketing response.</p>
+<p>The marketing decision could be improved with additional information about campaign costs, customer profit margins, previous responses to promotions, marketing channel preferences, customer lifetime value, and the incremental effect of past marketing campaigns. These measures would help determine not only which customers are likely to return, but which customers are most likely to make additional profitable purchases because of marketing.</p>
+</section>
+<section id="measuring-campaign-success" class="level2">
+<h2 class="anchored" data-anchor-id="measuring-campaign-success">Measuring Campaign Success</h2>
+<p>Campaign performance should be evaluated using outcomes that measure additional customer value rather than simply counting purchases. Important metrics include:</p>
+<ul>
+<li>incremental return or purchase rate;</li>
+<li>incremental revenue;</li>
+<li>change in shopping frequency;</li>
+<li>change in average customer spending; and</li>
+<li>return on marketing investment.</li>
+</ul>
+</section>
+<section id="testing-whether-marketing-caused-additional-purchases" class="level2">
+<h2 class="anchored" data-anchor-id="testing-whether-marketing-caused-additional-purchases">Testing Whether Marketing Caused Additional Purchases</h2>
+<p>The predictive model identifies customers who are likely to return, but it does not establish that marketing causes additional purchases.</p>
+<p>To measure the causal effect of the campaign, customers within each segment should be randomly assigned to a <strong>treatment group</strong> and a <strong>control group</strong>. The treatment group would receive the segment-specific marketing campaign, while the control group would not receive the intervention.</p>
+<p>The incremental effect of marketing could then be estimated by comparing outcomes between the groups:</p>
+<p>[ = - ]</p>
+<p>Randomization would allow the company to determine whether the marketing campaign actually caused additional purchases rather than simply targeting customers who would have returned anyway. Results should also be evaluated separately by segment to determine where marketing produces the greatest incremental revenue and return on investment.</p>
+</section>
+</section>
+<section id="data-and-customer-level-feature-construction" class="level1">
+<h1>Data and Customer-Level Feature Construction</h1>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>This analysis uses the dunnhumby Complete Journey data available through the <code>completejourney</code> R package. The data include household transactions, household demographic information, and product information. Because the goal is to understand and predict customer behavior, the unit of analysis is the <strong>household</strong> rather than an individual product purchase.</p>
+<p>The transaction sample contains 75,000 product-level transaction records covering January 1 through December 31, 2017. These transaction-level records were aggregated to create one observation per household.</p>
+</section>
+<section id="feature-and-holdout-periods" class="level2">
+<h2 class="anchored" data-anchor-id="feature-and-holdout-periods">Feature and Holdout Periods</h2>
+<p>To predict future customer behavior without using future information as a predictor, the transaction history was separated into two time periods.</p>
+<ul>
+<li><strong>Feature period:</strong> January 1 through September 30, 2017</li>
+<li><strong>Holdout period:</strong> October 1 through December 31, 2017</li>
+</ul>
+<p>Customer characteristics were constructed using only purchases made during the feature period. The holdout period was then used to determine whether each customer returned.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>feature_transactions <span class="ot">&lt;-</span> transactions_sample <span class="sc">|&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">format</span>(transaction_timestamp, <span class="st">"%Y-%m-%d"</span>) <span class="sc">&lt;=</span> <span class="st">"2017-09-30"</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>holdout_transactions <span class="ot">&lt;-</span> transactions_sample <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">format</span>(transaction_timestamp, <span class="st">"%Y-%m-%d"</span>) <span class="sc">&gt;=</span> <span class="st">"2017-10-01"</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>retention_data <span class="ot">&lt;-</span> holdout_transactions <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(household_id) <span class="sc">|&gt;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">retained =</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>There were 2,328 unique households with purchases during the feature period. Of these customers, 1,996 returned during the holdout period and 332 did not return.</p>
+</section>
+<section id="customer-features" class="level2">
+<h2 class="anchored" data-anchor-id="customer-features">Customer Features</h2>
+<p>The transaction data were aggregated to create behavioral measures for each household. Six primary behavioral features were constructed:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Recency</strong></td>
+<td>Number of days since the customer’s most recent purchase as of September 30</td>
+</tr>
+<tr class="even">
+<td><strong>Frequency</strong></td>
+<td>Number of unique shopping transactions during the feature period</td>
+</tr>
+<tr class="odd">
+<td><strong>Monetary</strong></td>
+<td>Total spending during the feature period</td>
+</tr>
+<tr class="even">
+<td><strong>Average basket</strong></td>
+<td>Average spending per shopping transaction</td>
+</tr>
+<tr class="odd">
+<td><strong>Product diversity</strong></td>
+<td>Number of distinct products purchased</td>
+</tr>
+<tr class="even">
+<td><strong>Category count</strong></td>
+<td>Number of distinct product categories purchased</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>customer_features <span class="ot">&lt;-</span> feature_transactions <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(household_id) <span class="sc">|&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">recency =</span> <span class="fu">as.numeric</span>(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">as.Date</span>(<span class="st">"2017-09-30"</span>) <span class="sc">-</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">as.Date</span>(<span class="fu">format</span>(<span class="fu">max</span>(transaction_timestamp), <span class="st">"%Y-%m-%d"</span>))</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">frequency =</span> <span class="fu">n_distinct</span>(basket_id),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">monetary =</span> <span class="fu">sum</span>(sales_value, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">avg_basket =</span> monetary <span class="sc">/</span> frequency,</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>feature_with_products <span class="ot">&lt;-</span> feature_transactions <span class="sc">|&gt;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    products <span class="sc">|&gt;</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(product_id, product_category, department, brand),</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">by =</span> <span class="st">"product_id"</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>product_features <span class="ot">&lt;-</span> feature_with_products <span class="sc">|&gt;</span></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(household_id) <span class="sc">|&gt;</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">product_diversity =</span> <span class="fu">n_distinct</span>(product_id),</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">category_count =</span> <span class="fu">n_distinct</span>(product_category, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>customer_features <span class="ot">&lt;-</span> customer_features <span class="sc">|&gt;</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(product_features, <span class="at">by =</span> <span class="st">"household_id"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Household demographic information was also joined to the customer-level data. Demographic information was not available for every household, so these variables were retained for customer profiling but were not used in the primary PCA and clustering analysis.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>customer_data <span class="ot">&lt;-</span> customer_features <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(demographics, <span class="at">by =</span> <span class="st">"household_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(retention_data, <span class="at">by =</span> <span class="st">"household_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">retained =</span> <span class="fu">replace_na</span>(retained, <span class="dv">0</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="retention-outcome" class="level2">
+<h2 class="anchored" data-anchor-id="retention-outcome">Retention Outcome</h2>
+<p>The outcome variable, <code>retained</code>, indicates whether a household made at least one purchase during the October through December holdout period:</p>
+<ul>
+<li><code>retained = 1</code>: the customer returned during the holdout period.</li>
+<li><code>retained = 0</code>: the customer did not return during the holdout period.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>customer_data <span class="sc">|&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(retained) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">percent =</span> <span class="fu">round</span>(n <span class="sc">/</span> <span class="fu">sum</span>(n) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  retained     n percent
+     &lt;dbl&gt; &lt;int&gt;   &lt;dbl&gt;
+1        0   332    14.3
+2        1  1996    85.7</code></pre>
+</div>
+</div>
+<p>The outcome was imbalanced: approximately 85.7% of feature-period customers returned, while 14.3% did not. This imbalance is important when evaluating the later logistic regression model because a high overall accuracy can be achieved simply by predicting that most customers will return.</p>
+</section>
+</section>
+<section id="pca-and-interpretation-of-customer-behavior-dimensions" class="level1">
+<h1>PCA and Interpretation of Customer-Behavior Dimensions</h1>
+<section id="pca-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="pca-preparation">PCA Preparation</h2>
+<p>Several of the customer behavioral variables measure related aspects of shopping behavior. For example, customers who shop frequently may also spend more, purchase more distinct products, and shop across more product categories. Principal Component Analysis (PCA) was used to summarize these correlated measures into a smaller number of customer-behavior dimensions.</p>
+<p>The PCA used six behavioral variables: recency, frequency, monetary value, average basket size, product diversity, and category count. Demographic variables were not included because demographic information was missing for a large portion of the households.</p>
+<p>Because the behavioral variables are measured on different scales, the variables were centered and standardized before PCA.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pca_data <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    recency,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    frequency,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    monetary,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    avg_basket,</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    product_diversity,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    category_count</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>pca_result <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  pca_data,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">center =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">scale. =</span> <span class="cn">TRUE</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(pca_result)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Importance of components:
+                          PC1    PC2    PC3     PC4     PC5     PC6
+Standard deviation     2.0159 1.0027 0.8624 0.30543 0.27839 0.12792
+Proportion of Variance 0.6773 0.1676 0.1240 0.01555 0.01292 0.00273
+Cumulative Proportion  0.6773 0.8448 0.9688 0.98436 0.99727 1.00000</code></pre>
+</div>
+</div>
+</section>
+<section id="explained-variance" class="level2">
+<h2 class="anchored" data-anchor-id="explained-variance">Explained Variance</h2>
+<p>The first principal component explained approximately <strong>67.7%</strong> of the total variation in customer behavior. PC2 explained an additional <strong>16.8%</strong>, and PC3 explained <strong>12.4%</strong>.</p>
+<p>Together, the first three principal components explained approximately <strong>96.9%</strong> of the total variation in the six original behavioral variables. Therefore, PC1 through PC3 retained most of the information in the original variables while providing a lower-dimensional representation of customer behavior.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_eig</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  pca_result,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">addlabels =</span> <span class="cn">TRUE</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project3_files/figure-html/pca-scree-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Percentage of variance explained by each principal component.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The scree plot shows that PC1 accounts for the largest share of variation. PC2 and PC3 contribute additional information, while PC4 through PC6 explain relatively little additional variation.</p>
+</section>
+<section id="principal-component-interpretation" class="level2">
+<h2 class="anchored" data-anchor-id="principal-component-interpretation">Principal Component Interpretation</h2>
+<p>The PCA loadings were examined to determine which original variables contributed most strongly to each principal component.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(pca_result<span class="sc">$</span>rotation, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                     PC1    PC2    PC3    PC4    PC5    PC6
+recency            0.277 -0.136 -0.949  0.051 -0.010 -0.031
+frequency         -0.470  0.173 -0.150 -0.030 -0.841 -0.134
+monetary          -0.469 -0.142 -0.161 -0.802  0.297 -0.044
+avg_basket        -0.120 -0.961  0.113  0.159 -0.158  0.006
+product_diversity -0.484  0.071 -0.161  0.327  0.180  0.772
+category_count    -0.483  0.059 -0.107  0.470  0.383 -0.619</code></pre>
+</div>
+</div>
+<section id="pc1-overall-customer-engagement-and-value" class="level3">
+<h3 class="anchored" data-anchor-id="pc1-overall-customer-engagement-and-value">PC1: Overall Customer Engagement and Value</h3>
+<p>PC1 explained <strong>67.7%</strong> of the variation in customer behavior. Its largest loadings were:</p>
+<ul>
+<li>Frequency: -0.470</li>
+<li>Monetary value: -0.469</li>
+<li>Product diversity: -0.484</li>
+<li>Category count: -0.483</li>
+<li>Recency: 0.277</li>
+</ul>
+<p>Frequency, monetary value, product diversity, and category count all have large loadings in the same direction. Recency points in the opposite direction. This indicates that PC1 primarily represents <strong>overall customer engagement and value</strong>.</p>
+<p>Customers who shop frequently, spend more, purchase a greater variety of products, and shop across more categories tend to have more negative PC1 scores. These customers also tend to have lower recency, meaning that they purchased more recently.</p>
+<p>The negative direction does not imply that these customers are undesirable. The sign of a principal component is arbitrary; the relative magnitudes and directions of the loadings determine its interpretation.</p>
+</section>
+<section id="pc2-average-basket-size" class="level3">
+<h3 class="anchored" data-anchor-id="pc2-average-basket-size">PC2: Average Basket Size</h3>
+<p>PC2 explained approximately <strong>16.8%</strong> of the total variation. Average basket size had a loading of approximately <strong>-0.961</strong>, much larger in magnitude than the other PC2 loadings.</p>
+<p>Therefore, PC2 primarily represents <strong>spending per shopping trip</strong>, distinguishing customers who tend to make larger purchases during each transaction from customers who make smaller purchases.</p>
+</section>
+<section id="pc3-recency-of-customer-activity" class="level3">
+<h3 class="anchored" data-anchor-id="pc3-recency-of-customer-activity">PC3: Recency of Customer Activity</h3>
+<p>PC3 explained approximately <strong>12.4%</strong> of the total variation. Recency had a loading of approximately <strong>-0.949</strong>, while the remaining variables had much smaller loadings.</p>
+<p>Therefore, PC3 primarily represents <strong>recency of customer activity</strong>. It distinguishes customers who have purchased recently from customers who have gone longer without making a purchase.</p>
+<p>Overall, PCA reduced six overlapping behavioral measures to three interpretable dimensions:</p>
+<ol type="1">
+<li><strong>PC1:</strong> Overall customer engagement and value</li>
+<li><strong>PC2:</strong> Average basket size</li>
+<li><strong>PC3:</strong> Recency of customer activity</li>
+</ol>
+<p>These three components explain approximately <strong>96.9% of the total variation</strong> and were therefore used as the inputs for the subsequent k-means clustering analysis.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>pca_scores <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(pca_result<span class="sc">$</span>x) <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(PC1, PC2, PC3)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>customer_data <span class="ot">&lt;-</span> <span class="fu">bind_cols</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  customer_data,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  pca_scores</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+</section>
+</section>
+<section id="k-means-clustering-and-selection-of-k" class="level1">
+<h1>K-Means Clustering and Selection of K</h1>
+<section id="choosing-the-number-of-clusters" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-the-number-of-clusters">Choosing the Number of Clusters</h2>
+<p>K-means clustering was used to identify groups of households with similar customer behavior. The first three PCA scores were used as clustering inputs because they captured approximately 96.9% of the variation in the original six behavioral variables while reducing redundancy among highly correlated measures.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>cluster_data <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(PC1, PC2, PC3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Several possible values of <code>k</code> were considered rather than selecting the number of clusters in advance. Solutions from <code>k = 2</code> through <code>k = 6</code> were compared using the elbow method and average silhouette width.</p>
+<section id="elbow-method" class="level3">
+<h3 class="anchored" data-anchor-id="elbow-method">Elbow Method</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_nbclust</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  cluster_data,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  kmeans,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"wss"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">k.max =</span> <span class="dv">6</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project3_files/figure-html/elbow-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Elbow method for selecting the number of customer clusters.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The elbow plot showed a large reduction in within-cluster variation when moving from one to two clusters, followed by progressively smaller improvements as additional clusters were added. The plot did not identify one overwhelmingly clear value of <code>k</code>, so additional diagnostics and business interpretability were considered.</p>
+</section>
+<section id="silhouette-method" class="level3">
+<h3 class="anchored" data-anchor-id="silhouette-method">Silhouette Method</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">fviz_nbclust</span>(</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  cluster_data,</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  kmeans,</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"silhouette"</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">k.max =</span> <span class="dv">6</span>,</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project3_files/figure-html/silhouette-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Average silhouette width for alternative k-means solutions.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The silhouette analysis produced the highest average silhouette width for <code>k = 2</code>, indicating that two clusters created the strongest broad mathematical separation. However, a two-cluster solution divided customers primarily into high-engagement and lower-engagement groups. Although mathematically clear, this segmentation was too broad to support differentiated marketing decisions.</p>
+<p>The <code>k = 5</code> solution had the second-highest silhouette width and provided more detailed and actionable customer groups. Therefore, cluster size, stability, and business usefulness were examined before making the final selection.</p>
+</section>
+</section>
+<section id="comparison-of-candidate-cluster-solutions" class="level2">
+<h2 class="anchored" data-anchor-id="comparison-of-candidate-cluster-solutions">Comparison of Candidate Cluster Solutions</h2>
+<p>K-means solutions with two through five clusters were fitted using 25 random starts.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>k2 <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  cluster_data,</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">centers =</span> <span class="dv">2</span>,</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>k3 <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  cluster_data,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">centers =</span> <span class="dv">3</span>,</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>k4 <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(</span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  cluster_data,</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">centers =</span> <span class="dv">4</span>,</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>k5 <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>  cluster_data,</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">centers =</span> <span class="dv">5</span>,</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>  <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The five-cluster solution contained 126, 144, 295, 645, and 1,118 customers. The smallest group still represented more than 5% of the customer base, so the solution did not create an extremely small cluster that would be difficult to use for marketing decisions.</p>
+<p>The additional fifth cluster was also substantively useful. In particular, it identified a group of customers who purchased relatively infrequently but had unusually large average basket sizes. This behavior was hidden within broader groups in the four-cluster solution and suggested a distinct marketing opportunity.</p>
+</section>
+<section id="cluster-stability" class="level2">
+<h2 class="anchored" data-anchor-id="cluster-stability">Cluster Stability</h2>
+<p>Because k-means depends on randomly initialized cluster centers, stability was evaluated using several different random seeds. Both the four- and five-cluster solutions were refitted using seeds of 100, 200, 300, 400, and 500.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>seeds <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">300</span>, <span class="dv">400</span>, <span class="dv">500</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>stability_results <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">seed =</span> seeds,</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">k4_total_withinss =</span> <span class="cn">NA_real_</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">k5_total_withinss =</span> <span class="cn">NA_real_</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_along</span>(seeds)) {</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seeds[i])</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  temp_k4 <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    cluster_data,</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">centers =</span> <span class="dv">4</span>,</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>  temp_k5 <span class="ot">&lt;-</span> <span class="fu">kmeans</span>(</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    cluster_data,</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">centers =</span> <span class="dv">5</span>,</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">nstart =</span> <span class="dv">25</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>  stability_results<span class="sc">$</span>k4_total_withinss[i] <span class="ot">&lt;-</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    temp_k4<span class="sc">$</span>tot.withinss</span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>  stability_results<span class="sc">$</span>k5_total_withinss[i] <span class="ot">&lt;-</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a>    temp_k5<span class="sc">$</span>tot.withinss</span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a>stability_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+   seed k4_total_withinss k5_total_withinss
+  &lt;dbl&gt;             &lt;dbl&gt;             &lt;dbl&gt;
+1   100             4280.             3486.
+2   200             4280.             3486.
+3   300             4280.             3486.
+4   400             4280.             3486.
+5   500             4280.             3486.</code></pre>
+</div>
+</div>
+<p>The total within-cluster sum of squares remained approximately <strong>4,280 for the four-cluster solution</strong> and <strong>3,486 for the five-cluster solution</strong> across all five tested seeds. This consistency indicates that both candidate solutions were stable under different random initializations.</p>
+</section>
+<section id="final-k-means-solution" class="level2">
+<h2 class="anchored" data-anchor-id="final-k-means-solution">Final K-Means Solution</h2>
+<p>The final analysis used <strong>five clusters</strong>. Although <code>k = 2</code> produced the highest silhouette width, the five-cluster solution was selected because it:</p>
+<ol type="1">
+<li>maintained reasonable mathematical separation;</li>
+<li>produced clusters of usable sizes;</li>
+<li>was stable across different random seeds; and</li>
+<li>revealed meaningful behavioral differences that could support distinct marketing actions.</li>
+</ol>
+<p>The decision therefore considered both statistical diagnostics and the business purpose of the segmentation rather than relying on a single clustering metric.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the k = 5 solution evaluated above</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>final_kmeans <span class="ot">&lt;-</span> k5</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>customer_data <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">cluster =</span> <span class="fu">factor</span>(final_kmeans<span class="sc">$</span>cluster)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(customer_data<span class="sc">$</span>cluster)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+   1    2    3    4    5 
+ 295  645  126  144 1118 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="from-clusters-to-meaningful-business-segments" class="level1">
+<h1>From Clusters to Meaningful Business Segments</h1>
+<section id="segment-profiles" class="level2">
+<h2 class="anchored" data-anchor-id="segment-profiles">Segment Profiles</h2>
+<p>The five k-means clusters were translated into business segments by examining the original customer variables rather than relying only on the PCA scores. Each cluster was evaluated based on its size, recency, frequency, monetary value, average basket size, product diversity, category breadth, and observed return rate.</p>
+<p>The cluster numbers themselves do not have a business interpretation. Segment names were assigned based on the behavioral characteristics that distinguished each group.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>customer_data <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">segment =</span> <span class="fu">case_when</span>(</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>      cluster <span class="sc">==</span> <span class="st">"1"</span> <span class="sc">~</span> <span class="st">"Lapsed Low-Engagement Customers"</span>,</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>      cluster <span class="sc">==</span> <span class="st">"2"</span> <span class="sc">~</span> <span class="st">"High-Value Engaged Customers"</span>,</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>      cluster <span class="sc">==</span> <span class="st">"3"</span> <span class="sc">~</span> <span class="st">"Infrequent Large-Basket Customers"</span>,</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>      cluster <span class="sc">==</span> <span class="st">"4"</span> <span class="sc">~</span> <span class="st">"VIP Loyal Customers"</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>      cluster <span class="sc">==</span> <span class="st">"5"</span> <span class="sc">~</span> <span class="st">"Occasional Customers"</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The following table summarizes the five final customer segments.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>segment_summary <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(cluster, segment) <span class="sc">|&gt;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">customers =</span> <span class="fu">n</span>(),</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">percent_customers =</span> <span class="fu">round</span>(<span class="fu">n</span>() <span class="sc">/</span> <span class="fu">nrow</span>(customer_data) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>),</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_recency =</span> <span class="fu">round</span>(<span class="fu">mean</span>(recency), <span class="dv">1</span>),</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_frequency =</span> <span class="fu">round</span>(<span class="fu">mean</span>(frequency), <span class="dv">1</span>),</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_monetary =</span> <span class="fu">round</span>(<span class="fu">mean</span>(monetary), <span class="dv">2</span>),</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_avg_basket =</span> <span class="fu">round</span>(<span class="fu">mean</span>(avg_basket), <span class="dv">2</span>),</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_product_diversity =</span> <span class="fu">round</span>(<span class="fu">mean</span>(product_diversity), <span class="dv">1</span>),</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_category_count =</span> <span class="fu">round</span>(<span class="fu">mean</span>(category_count), <span class="dv">1</span>),</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">return_rate =</span> <span class="fu">round</span>(<span class="fu">mean</span>(retained) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>),</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>segment_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 11
+  cluster segment        customers percent_customers mean_recency mean_frequency
+  &lt;fct&gt;   &lt;chr&gt;              &lt;int&gt;             &lt;dbl&gt;        &lt;dbl&gt;          &lt;dbl&gt;
+1 1       Lapsed Low-En…       295              12.7        154.             3  
+2 2       High-Value En…       645              27.7         11.6           25.3
+3 3       Infrequent La…       126               5.4         56.5            6.4
+4 4       VIP Loyal Cus…       144               6.2          5.4           51.9
+5 5       Occasional Cu…      1118              48           26.6            8.8
+# ℹ 5 more variables: mean_monetary &lt;dbl&gt;, mean_avg_basket &lt;dbl&gt;,
+#   mean_product_diversity &lt;dbl&gt;, mean_category_count &lt;dbl&gt;, return_rate &lt;dbl&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="segment-interpretation-and-marketing-actions" class="level2">
+<h2 class="anchored" data-anchor-id="segment-interpretation-and-marketing-actions">Segment Interpretation and Marketing Actions</h2>
+<section id="vip-loyal-customers" class="level3">
+<h3 class="anchored" data-anchor-id="vip-loyal-customers">VIP Loyal Customers</h3>
+<p>The <strong>VIP Loyal Customers</strong> segment contains 144 households, representing approximately 6.2% of the customer base. These customers demonstrate the strongest overall engagement:</p>
+<ul>
+<li>mean recency of only 5.4 days;</li>
+<li>mean frequency of 51.9 transactions;</li>
+<li>mean monetary value of approximately $284;</li>
+<li>mean product diversity of 79.4 products;</li>
+<li>mean category count of 51.1; and</li>
+<li>observed return rate of 99.3%.</li>
+</ul>
+<p>This segment contains the company’s highest-value and most consistently engaged customers. Their extremely high return rate indicates that they are already highly likely to continue shopping.</p>
+<p>The marketing objective for this segment should therefore be <strong>retention and relationship protection rather than aggressive discounting</strong>. Appropriate strategies include loyalty recognition, personalized recommendations, early access, and exclusive benefits.</p>
+</section>
+<section id="high-value-engaged-customers" class="level3">
+<h3 class="anchored" data-anchor-id="high-value-engaged-customers">High-Value Engaged Customers</h3>
+<p>The <strong>High-Value Engaged Customers</strong> segment contains 645 households, or approximately 27.7% of customers.</p>
+<p>These customers have:</p>
+<ul>
+<li>mean recency of 11.6 days;</li>
+<li>mean frequency of 25.3 transactions;</li>
+<li>mean monetary value of approximately $127;</li>
+<li>mean product diversity of 38.6 products;</li>
+<li>mean category count of 28.9; and</li>
+<li>observed return rate of 98.8%.</li>
+</ul>
+<p>Although their historical value is below that of VIP customers, they remain highly active and valuable. This segment may provide an opportunity to increase customer value through <strong>cross-selling, personalized recommendations, and strategies designed to deepen engagement</strong>.</p>
+</section>
+<section id="occasional-customers" class="level3">
+<h3 class="anchored" data-anchor-id="occasional-customers">Occasional Customers</h3>
+<p>The <strong>Occasional Customers</strong> segment is the largest group, containing 1,118 households, or approximately 48.0% of the customer base.</p>
+<p>Their average behavior includes:</p>
+<ul>
+<li>recency of 26.6 days;</li>
+<li>frequency of 8.8 transactions;</li>
+<li>monetary value of approximately $33.90;</li>
+<li>average basket size of $3.88;</li>
+<li>product diversity of 11.9 products;</li>
+<li>category count of 10.2; and</li>
+<li>observed return rate of 85.1%.</li>
+</ul>
+<p>These customers remain reasonably likely to return but have substantially lower frequency and historical spending than the high-value groups. Because this segment represents almost half of the customer base, even modest increases in shopping frequency or customer value could have a meaningful business impact.</p>
+<p>Marketing for this group should focus on <strong>increasing engagement and shopping frequency through targeted promotions, relevant product recommendations, and cross-selling</strong>.</p>
+</section>
+<section id="infrequent-large-basket-customers" class="level3">
+<h3 class="anchored" data-anchor-id="infrequent-large-basket-customers">Infrequent Large-Basket Customers</h3>
+<p>The <strong>Infrequent Large-Basket Customers</strong> segment contains 126 households, representing approximately 5.4% of customers.</p>
+<p>This group is distinguished by:</p>
+<ul>
+<li>mean recency of 56.5 days;</li>
+<li>mean frequency of only 6.4 transactions;</li>
+<li>mean monetary value of approximately $70;</li>
+<li>mean average basket size of approximately <strong>$12.00</strong>;</li>
+<li>product diversity of 11.1 products;</li>
+<li>category count of 9.7; and</li>
+<li>observed return rate of 75.4%.</li>
+</ul>
+<p>Although these customers shop relatively infrequently, their average basket size is substantially larger than that of the other segments. This makes them different from customers who are simply low-engagement or low-value.</p>
+<p>The primary marketing opportunity is therefore to <strong>increase shopping frequency while maintaining their relatively large purchases</strong>. Purchase reminders, targeted category offers, and incentives for an additional shopping trip may be appropriate.</p>
+</section>
+<section id="lapsed-low-engagement-customers" class="level3">
+<h3 class="anchored" data-anchor-id="lapsed-low-engagement-customers">Lapsed Low-Engagement Customers</h3>
+<p>The <strong>Lapsed Low-Engagement Customers</strong> segment contains 295 households, representing approximately 12.7% of the customer base.</p>
+<p>This group has:</p>
+<ul>
+<li>mean recency of approximately 154 days;</li>
+<li>mean frequency of only 3.0 transactions;</li>
+<li>mean monetary value of approximately $11.10;</li>
+<li>mean average basket size of $3.37;</li>
+<li>product diversity of 4.1 products;</li>
+<li>category count of 3.8; and</li>
+<li>observed return rate of only 57.6%.</li>
+</ul>
+<p>These customers have both the lowest historical engagement and the lowest return rate. Their long recency suggests that many have already become substantially disengaged.</p>
+<p>Because their historical value is low, expensive individual marketing may not be justified. A more appropriate strategy is <strong>low-cost automated win-back communication</strong>, with additional spending only if testing shows that the campaign produces profitable incremental purchases.</p>
+</section>
+</section>
+<section id="segment-visualization" class="level2">
+<h2 class="anchored" data-anchor-id="segment-visualization">Segment Visualization</h2>
+<p>The final segments can also be visualized using the first two principal components.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  customer_data,</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> PC1,</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> PC2,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> segment</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.6</span>,</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="fl">1.5</span></span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Customer Segments Based on PCA and K-Means"</span>,</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"PC1: Overall Customer Engagement and Value"</span>,</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"PC2: Average Basket Size"</span>,</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"Customer Segment"</span></span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project3_files/figure-html/segment-pca-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Final customer segments displayed using the first two principal components.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The five segments provide more actionable information than the cluster numbers alone. In particular, the segmentation distinguishes highly loyal customers, valuable and engaged customers, a large middle group with growth potential, infrequent customers with unusually large baskets, and customers who appear substantially disengaged.</p>
+</section>
+</section>
+<section id="logistic-regression-for-future-return" class="level1">
+<h1>Logistic Regression for Future Return</h1>
+<section id="model-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="model-preparation">Model Preparation</h2>
+<p>The prediction objective was to estimate the probability that a household would make at least one purchase during the October through December holdout period using information available through September 30.</p>
+<p>The binary response variable was defined as:</p>
+<ul>
+<li><strong>Yes:</strong> the household returned during the holdout period.</li>
+<li><strong>No:</strong> the household did not return during the holdout period.</li>
+</ul>
+<p>The customer-level data were divided into an 80% training set and a 20% testing set. Stratified sampling was used to preserve the proportion of returning and non-returning customers in both sets.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>model_data <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">retained =</span> <span class="fu">factor</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>      retained,</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Yes"</span>, <span class="st">"No"</span>)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">4160</span>)</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>data_split <span class="ot">&lt;-</span> <span class="fu">initial_split</span>(</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  model_data,</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">prop =</span> <span class="fl">0.80</span>,</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">strata =</span> retained</span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>train_data <span class="ot">&lt;-</span> <span class="fu">training</span>(data_split)</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>test_data <span class="ot">&lt;-</span> <span class="fu">testing</span>(data_split)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The training set contained 1,861 households and the testing set contained 467 households. Approximately 85.7% of customers returned during the holdout period, indicating that the outcome was imbalanced. Therefore, accuracy alone was not considered sufficient for evaluating model performance.</p>
+</section>
+<section id="baseline-logistic-regression" class="level2">
+<h2 class="anchored" data-anchor-id="baseline-logistic-regression">Baseline Logistic Regression</h2>
+<p>The initial logistic regression model used the six original behavioral variables: recency, frequency, monetary value, average basket size, product diversity, and category count.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>logistic_model <span class="ot">&lt;-</span> <span class="fu">logistic_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_engine</span>(<span class="st">"glm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_mode</span>(<span class="st">"classification"</span>)</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>logistic_fit <span class="ot">&lt;-</span> logistic_model <span class="sc">|&gt;</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    retained <span class="sc">~</span> recency <span class="sc">+</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>      frequency <span class="sc">+</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>      monetary <span class="sc">+</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>      avg_basket <span class="sc">+</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>      product_diversity <span class="sc">+</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>      category_count,</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> train_data</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(logistic_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 5
+  term              estimate std.error statistic  p.value
+  &lt;chr&gt;                &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 (Intercept)       -1.32      0.245      -5.36  8.25e- 8
+2 recency            0.00787   0.00128     6.15  7.97e-10
+3 frequency         -0.0243    0.0470     -0.516 6.06e- 1
+4 monetary          -0.00660   0.00699    -0.944 3.45e- 1
+5 avg_basket         0.0584    0.0321      1.82  6.86e- 2
+6 product_diversity -0.212     0.0714     -2.97  2.97e- 3
+7 category_count     0.183     0.0780      2.34  1.91e- 2</code></pre>
+</div>
+</div>
+</section>
+<section id="model-evaluation" class="level2">
+<h2 class="anchored" data-anchor-id="model-evaluation">Model Evaluation</h2>
+<p>Predictions were generated for the held-out testing data.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>test_predictions <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  logistic_fit,</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">new_data =</span> test_data,</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"prob"</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">predict</span>(</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>      logistic_fit,</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">new_data =</span> test_data,</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">type =</span> <span class="st">"class"</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_cols</span>(</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>    test_data <span class="sc">|&gt;</span></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">select</span>(retained, segment)</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="confusion-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="confusion-matrix">Confusion Matrix</h3>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">conf_mat</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  test_predictions,</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">truth =</span> retained,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimate =</span> .pred_class</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>          Truth
+Prediction Yes  No
+       Yes 390  59
+       No   10   8</code></pre>
+</div>
+</div>
+<p>Using the default 0.50 probability cutoff, the model correctly identified 390 returning customers and 8 non-returning customers. It incorrectly classified 10 returning customers as non-returners and 59 non-returning customers as returners.</p>
+<p>The resulting performance measures were:</p>
+<ul>
+<li><strong>Accuracy:</strong> 85.2%</li>
+<li><strong>Sensitivity:</strong> 97.5%</li>
+<li><strong>Specificity:</strong> 11.9%</li>
+<li><strong>Precision:</strong> 86.9%</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>classification_metrics <span class="ot">&lt;-</span> <span class="fu">metric_set</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  accuracy,</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  sens,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  spec,</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  precision</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="fu">classification_metrics</span>(</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>  test_predictions,</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">truth =</span> retained,</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">estimate =</span> .pred_class</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 4 × 3
+  .metric   .estimator .estimate
+  &lt;chr&gt;     &lt;chr&gt;          &lt;dbl&gt;
+1 accuracy  binary         0.852
+2 sens      binary         0.975
+3 spec      binary         0.119
+4 precision binary         0.869</code></pre>
+</div>
+</div>
+<p>Although the overall accuracy appears high, approximately 85.7% of all customers returned. A model that predicted nearly every customer would return could therefore achieve high accuracy without effectively identifying customers at risk of not returning.</p>
+<p>The very high sensitivity and very low specificity show this problem clearly. The model successfully identified most returning customers but performed poorly at identifying customers who did not return.</p>
+</section>
+<section id="roc-auc" class="level3">
+<h3 class="anchored" data-anchor-id="roc-auc">ROC-AUC</h3>
+<p>The baseline model achieved a test ROC-AUC of approximately <strong>0.794</strong>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">roc_auc</span>(</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  test_predictions,</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">truth =</span> retained,</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  .pred_Yes</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 3
+  .metric .estimator .estimate
+  &lt;chr&gt;   &lt;chr&gt;          &lt;dbl&gt;
+1 roc_auc binary         0.794</code></pre>
+</div>
+</div>
+<p>An AUC of 0.794 indicates that the model has useful ability to rank customers according to their likelihood of returning, even though the default classification threshold does not provide a good balance between sensitivity and specificity.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">roc_curve</span>(</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  test_predictions,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">truth =</span> retained,</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  .pred_Yes</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project3_files/figure-html/roc-curve-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>ROC curve for the baseline logistic regression model.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="probability-cutoff" class="level2">
+<h2 class="anchored" data-anchor-id="probability-cutoff">Probability Cutoff</h2>
+<p>Because the default 0.50 cutoff produced very low specificity, alternative probability thresholds were evaluated.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>cutoff_results <span class="ot">&lt;-</span> <span class="fu">map_dfr</span>(</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">0.50</span>, <span class="fl">0.60</span>, <span class="fl">0.70</span>, <span class="fl">0.80</span>, <span class="fl">0.90</span>),</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>  <span class="cf">function</span>(cutoff) {</span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>    cutoff_predictions <span class="ot">&lt;-</span> test_predictions <span class="sc">|&gt;</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">mutate</span>(</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">predicted_class =</span> <span class="fu">factor</span>(</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">if_else</span>(</span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>            .pred_Yes <span class="sc">&gt;=</span> cutoff,</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Yes"</span>,</span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"No"</span></span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>          ),</span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a>          <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Yes"</span>, <span class="st">"No"</span>)</span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tibble</span>(</span>
+<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">cutoff =</span> cutoff,</span>
+<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a>      <span class="at">sensitivity =</span> <span class="fu">sens</span>(</span>
+<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a>        cutoff_predictions,</span>
+<span id="cb37-22"><a href="#cb37-22" aria-hidden="true" tabindex="-1"></a>        <span class="at">truth =</span> retained,</span>
+<span id="cb37-23"><a href="#cb37-23" aria-hidden="true" tabindex="-1"></a>        <span class="at">estimate =</span> predicted_class</span>
+<span id="cb37-24"><a href="#cb37-24" aria-hidden="true" tabindex="-1"></a>      )<span class="sc">$</span>.estimate,</span>
+<span id="cb37-25"><a href="#cb37-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-26"><a href="#cb37-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">specificity =</span> <span class="fu">spec</span>(</span>
+<span id="cb37-27"><a href="#cb37-27" aria-hidden="true" tabindex="-1"></a>        cutoff_predictions,</span>
+<span id="cb37-28"><a href="#cb37-28" aria-hidden="true" tabindex="-1"></a>        <span class="at">truth =</span> retained,</span>
+<span id="cb37-29"><a href="#cb37-29" aria-hidden="true" tabindex="-1"></a>        <span class="at">estimate =</span> predicted_class</span>
+<span id="cb37-30"><a href="#cb37-30" aria-hidden="true" tabindex="-1"></a>      )<span class="sc">$</span>.estimate,</span>
+<span id="cb37-31"><a href="#cb37-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-32"><a href="#cb37-32" aria-hidden="true" tabindex="-1"></a>      <span class="at">precision =</span> <span class="fu">precision</span>(</span>
+<span id="cb37-33"><a href="#cb37-33" aria-hidden="true" tabindex="-1"></a>        cutoff_predictions,</span>
+<span id="cb37-34"><a href="#cb37-34" aria-hidden="true" tabindex="-1"></a>        <span class="at">truth =</span> retained,</span>
+<span id="cb37-35"><a href="#cb37-35" aria-hidden="true" tabindex="-1"></a>        <span class="at">estimate =</span> predicted_class</span>
+<span id="cb37-36"><a href="#cb37-36" aria-hidden="true" tabindex="-1"></a>      )<span class="sc">$</span>.estimate,</span>
+<span id="cb37-37"><a href="#cb37-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-38"><a href="#cb37-38" aria-hidden="true" tabindex="-1"></a>      <span class="at">accuracy =</span> <span class="fu">accuracy</span>(</span>
+<span id="cb37-39"><a href="#cb37-39" aria-hidden="true" tabindex="-1"></a>        cutoff_predictions,</span>
+<span id="cb37-40"><a href="#cb37-40" aria-hidden="true" tabindex="-1"></a>        <span class="at">truth =</span> retained,</span>
+<span id="cb37-41"><a href="#cb37-41" aria-hidden="true" tabindex="-1"></a>        <span class="at">estimate =</span> predicted_class</span>
+<span id="cb37-42"><a href="#cb37-42" aria-hidden="true" tabindex="-1"></a>      )<span class="sc">$</span>.estimate</span>
+<span id="cb37-43"><a href="#cb37-43" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb37-44"><a href="#cb37-44" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb37-45"><a href="#cb37-45" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb37-46"><a href="#cb37-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-47"><a href="#cb37-47" aria-hidden="true" tabindex="-1"></a>cutoff_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 5
+  cutoff sensitivity specificity precision accuracy
+   &lt;dbl&gt;       &lt;dbl&gt;       &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1    0.5       0.975       0.119     0.869    0.852
+2    0.6       0.94        0.239     0.881    0.839
+3    0.7       0.898       0.388     0.898    0.824
+4    0.8       0.762       0.687     0.936    0.752
+5    0.9       0.575       0.866     0.962    0.617</code></pre>
+</div>
+</div>
+<p>The 0.50 cutoff produced 97.5% sensitivity but only 11.9% specificity. Increasing the threshold improved the ability to identify customers who did not return.</p>
+<p>A cutoff of <strong>0.80</strong> provided a more balanced result:</p>
+<ul>
+<li>sensitivity: <strong>76.2%</strong></li>
+<li>specificity: <strong>68.7%</strong></li>
+<li>precision: <strong>93.6%</strong></li>
+<li>accuracy: <strong>75.2%</strong></li>
+</ul>
+<p>The lower accuracy at this threshold is not necessarily undesirable because overall accuracy is strongly influenced by the high proportion of returning customers. The 0.80 threshold provides a more useful balance when identifying both returning and non-returning customers.</p>
+<p>The appropriate cutoff ultimately depends on the business costs associated with false positives and false negatives.</p>
+</section>
+<section id="calibration" class="level2">
+<h2 class="anchored" data-anchor-id="calibration">Calibration</h2>
+<p>Calibration was examined by grouping customers according to their predicted probabilities and comparing the average predicted probability with the observed return rate.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>calibration_data <span class="ot">&lt;-</span> test_predictions <span class="sc">|&gt;</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">probability_group =</span> <span class="fu">ntile</span>(.pred_Yes, <span class="dv">10</span>)</span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(probability_group) <span class="sc">|&gt;</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_predicted_probability =</span> <span class="fu">mean</span>(.pred_Yes),</span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">actual_return_rate =</span> <span class="fu">mean</span>(retained <span class="sc">==</span> <span class="st">"Yes"</span>),</span>
+<span id="cb39-9"><a href="#cb39-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">customers =</span> <span class="fu">n</span>(),</span>
+<span id="cb39-10"><a href="#cb39-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb39-11"><a href="#cb39-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb39-12"><a href="#cb39-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-13"><a href="#cb39-13" aria-hidden="true" tabindex="-1"></a>calibration_data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 10 × 4
+   probability_group mean_predicted_probability actual_return_rate customers
+               &lt;int&gt;                      &lt;dbl&gt;              &lt;dbl&gt;     &lt;int&gt;
+ 1                 1                      0.490              0.596        47
+ 2                 2                      0.696              0.745        47
+ 3                 3                      0.771              0.681        47
+ 4                 4                      0.831              0.787        47
+ 5                 5                      0.883              0.957        47
+ 6                 6                      0.927              0.915        47
+ 7                 7                      0.964              0.936        47
+ 8                 8                      0.989              0.978        46
+ 9                 9                      0.998              1            46
+10                10                      1.000              0.978        46</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  calibration_data,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> mean_predicted_probability,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> actual_return_rate</span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">intercept =</span> <span class="dv">0</span>,</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">slope =</span> <span class="dv">1</span>,</span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Calibration of Predicted Return Probabilities"</span>,</span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Mean Predicted Probability"</span>,</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Actual Return Rate"</span></span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="project3_files/figure-html/calibration-plot-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Calibration of predicted customer return probabilities.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Predicted probabilities generally tracked the observed return rates, particularly among customers with high predicted probabilities. Some deviations occurred in the middle probability ranges, so individual predicted probabilities should still be interpreted with caution.</p>
+</section>
+<section id="performance-across-customer-segments" class="level2">
+<h2 class="anchored" data-anchor-id="performance-across-customer-segments">Performance Across Customer Segments</h2>
+<p>Model performance was also examined separately across the five customer segments.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>segment_model_performance <span class="ot">&lt;-</span> test_predictions <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(segment) <span class="sc">|&gt;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">customers =</span> <span class="fu">n</span>(),</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">actual_return_rate =</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">round</span>(<span class="fu">mean</span>(retained <span class="sc">==</span> <span class="st">"Yes"</span>), <span class="dv">3</span>),</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_predicted_probability =</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">round</span>(<span class="fu">mean</span>(.pred_Yes), <span class="dv">3</span>),</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">accuracy =</span></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">round</span>(<span class="fu">mean</span>(.pred_class <span class="sc">==</span> retained), <span class="dv">3</span>),</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>segment_model_performance</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 5
+  segment           customers actual_return_rate mean_predicted_proba…¹ accuracy
+  &lt;chr&gt;                 &lt;int&gt;              &lt;dbl&gt;                  &lt;dbl&gt;    &lt;dbl&gt;
+1 High-Value Engag…       114              0.974                  0.99     0.974
+2 Infrequent Large…        21              0.762                  0.703    0.714
+3 Lapsed Low-Engag…        62              0.645                  0.57     0.629
+4 Occasional Custo…       232              0.845                  0.853    0.845
+5 VIP Loyal Custom…        38              0.974                  1        0.974
+# ℹ abbreviated name: ¹​mean_predicted_probability</code></pre>
+</div>
+</div>
+<p>Performance was strongest among the highly engaged customer groups. The model achieved approximately 97.4% accuracy for both VIP Loyal Customers and High-Value Engaged Customers.</p>
+<p>Performance was weaker for the less-engaged groups. Accuracy was approximately 71.4% among Infrequent Large-Basket Customers and 62.9% among Lapsed Low-Engagement Customers.</p>
+<p>This demonstrates that overall model performance can hide meaningful differences across customer segments.</p>
+</section>
+<section id="pca-and-cluster-model-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="pca-and-cluster-model-comparison">PCA and Cluster Model Comparison</h2>
+<p>Because the original behavioral variables are strongly related, additional logistic regression models were evaluated using the PCA scores and cluster assignments.</p>
+<p>Three models were compared:</p>
+<ol type="1">
+<li>the six original behavioral variables;</li>
+<li>PC1, PC2, and PC3; and</li>
+<li>PC1, PC2, PC3, and cluster membership.</li>
+</ol>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>pca_logistic_fit <span class="ot">&lt;-</span> logistic_model <span class="sc">|&gt;</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(</span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>    retained <span class="sc">~</span> PC1 <span class="sc">+</span> PC2 <span class="sc">+</span> PC3,</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> train_data</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>pca_cluster_fit <span class="ot">&lt;-</span> logistic_model <span class="sc">|&gt;</span></span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>    retained <span class="sc">~</span> PC1 <span class="sc">+</span> PC2 <span class="sc">+</span> PC3 <span class="sc">+</span> cluster,</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> train_data</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-13"><a href="#cb44-13" aria-hidden="true" tabindex="-1"></a>baseline_prob <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb44-14"><a href="#cb44-14" aria-hidden="true" tabindex="-1"></a>  logistic_fit,</span>
+<span id="cb44-15"><a href="#cb44-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">new_data =</span> test_data,</span>
+<span id="cb44-16"><a href="#cb44-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"prob"</span></span>
+<span id="cb44-17"><a href="#cb44-17" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb44-18"><a href="#cb44-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-19"><a href="#cb44-19" aria-hidden="true" tabindex="-1"></a>pca_prob <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb44-20"><a href="#cb44-20" aria-hidden="true" tabindex="-1"></a>  pca_logistic_fit,</span>
+<span id="cb44-21"><a href="#cb44-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">new_data =</span> test_data,</span>
+<span id="cb44-22"><a href="#cb44-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"prob"</span></span>
+<span id="cb44-23"><a href="#cb44-23" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb44-24"><a href="#cb44-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-25"><a href="#cb44-25" aria-hidden="true" tabindex="-1"></a>pca_cluster_prob <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb44-26"><a href="#cb44-26" aria-hidden="true" tabindex="-1"></a>  pca_cluster_fit,</span>
+<span id="cb44-27"><a href="#cb44-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">new_data =</span> test_data,</span>
+<span id="cb44-28"><a href="#cb44-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"prob"</span></span>
+<span id="cb44-29"><a href="#cb44-29" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>model_comparison <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="fu">c</span>(</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Original behavioral variables"</span>,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"PCA scores"</span>,</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"PCA scores + cluster"</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">roc_auc =</span> <span class="fu">c</span>(</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">roc_auc</span>(</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_cols</span>(test_data <span class="sc">|&gt;</span> <span class="fu">select</span>(retained), baseline_prob),</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">truth =</span> retained,</span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>      .pred_Yes</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>    )<span class="sc">$</span>.estimate,</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">roc_auc</span>(</span>
+<span id="cb45-17"><a href="#cb45-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_cols</span>(test_data <span class="sc">|&gt;</span> <span class="fu">select</span>(retained), pca_prob),</span>
+<span id="cb45-18"><a href="#cb45-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">truth =</span> retained,</span>
+<span id="cb45-19"><a href="#cb45-19" aria-hidden="true" tabindex="-1"></a>      .pred_Yes</span>
+<span id="cb45-20"><a href="#cb45-20" aria-hidden="true" tabindex="-1"></a>    )<span class="sc">$</span>.estimate,</span>
+<span id="cb45-21"><a href="#cb45-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-22"><a href="#cb45-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">roc_auc</span>(</span>
+<span id="cb45-23"><a href="#cb45-23" aria-hidden="true" tabindex="-1"></a>      <span class="fu">bind_cols</span>(test_data <span class="sc">|&gt;</span> <span class="fu">select</span>(retained), pca_cluster_prob),</span>
+<span id="cb45-24"><a href="#cb45-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">truth =</span> retained,</span>
+<span id="cb45-25"><a href="#cb45-25" aria-hidden="true" tabindex="-1"></a>      .pred_Yes</span>
+<span id="cb45-26"><a href="#cb45-26" aria-hidden="true" tabindex="-1"></a>    )<span class="sc">$</span>.estimate</span>
+<span id="cb45-27"><a href="#cb45-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb45-28"><a href="#cb45-28" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-29"><a href="#cb45-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-30"><a href="#cb45-30" aria-hidden="true" tabindex="-1"></a>model_comparison</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 2
+  model                         roc_auc
+  &lt;chr&gt;                           &lt;dbl&gt;
+1 Original behavioral variables   0.794
+2 PCA scores                      0.800
+3 PCA scores + cluster            0.801</code></pre>
+</div>
+</div>
+<p>The original behavioral model achieved an ROC-AUC of <strong>0.794</strong>, while the PCA model achieved <strong>0.800</strong>. Adding cluster membership increased the AUC only slightly further to <strong>0.801</strong>.</p>
+<p>The PCA model was therefore selected as the final model because it achieved slightly better predictive performance than the original behavioral model while using only three predictors. Adding cluster membership provided almost no additional predictive improvement.</p>
+</section>
+<section id="multicollinearity" class="level2">
+<h2 class="anchored" data-anchor-id="multicollinearity">Multicollinearity</h2>
+<p>Correlations among the original behavioral predictors were examined to assess multicollinearity.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>correlation_matrix <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    recency,</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>    frequency,</span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>    monetary,</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>    avg_basket,</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>    product_diversity,</span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>    category_count</span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cor</span>()</span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(correlation_matrix, <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                  recency frequency monetary avg_basket product_diversity
+recency              1.00     -0.45    -0.40      -0.08             -0.44
+frequency           -0.45      1.00     0.87       0.06              0.94
+monetary            -0.40      0.87     1.00       0.34              0.91
+avg_basket          -0.08      0.06     0.34       1.00              0.16
+product_diversity   -0.44      0.94     0.91       0.16              1.00
+category_count      -0.47      0.92     0.90       0.17              0.98
+                  category_count
+recency                    -0.47
+frequency                   0.92
+monetary                    0.90
+avg_basket                  0.17
+product_diversity           0.98
+category_count              1.00</code></pre>
+</div>
+</div>
+<p>Several variables were extremely highly correlated. Important examples include:</p>
+<ul>
+<li>frequency and product diversity: <strong>0.94</strong></li>
+<li>frequency and category count: <strong>0.92</strong></li>
+<li>monetary value and product diversity: <strong>0.91</strong></li>
+<li>monetary value and category count: <strong>0.90</strong></li>
+<li>product diversity and category count: <strong>0.98</strong></li>
+</ul>
+<p>These correlations provide strong evidence of multicollinearity among the original behavioral variables. This also helps explain why some individual coefficients in the original logistic regression model were difficult to interpret despite useful overall predictive performance.</p>
+<p>PCA addresses this redundancy by replacing the correlated behavioral variables with orthogonal principal components. The PCA logistic model therefore provides a more parsimonious representation of customer behavior while maintaining slightly better predictive performance.</p>
+</section>
+<section id="final-predicted-return-probabilities" class="level2">
+<h2 class="anchored" data-anchor-id="final-predicted-return-probabilities">Final Predicted Return Probabilities</h2>
+<p>After selecting the PCA model, it was refitted using the full customer-level data set so that a predicted return probability could be generated for every household.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>final_logistic_fit <span class="ot">&lt;-</span> logistic_model <span class="sc">|&gt;</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(</span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>    retained <span class="sc">~</span> PC1 <span class="sc">+</span> PC2 <span class="sc">+</span> PC3,</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> model_data</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>final_probabilities <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  final_logistic_fit,</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">new_data =</span> model_data,</span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"prob"</span></span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a>customer_data <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">predicted_return =</span> final_probabilities<span class="sc">$</span>.pred_Yes</span>
+<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Predicted return probabilities were then summarized across the five customer segments.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>segment_predictions <span class="ot">&lt;-</span> customer_data <span class="sc">|&gt;</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(segment) <span class="sc">|&gt;</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">customers =</span> <span class="fu">n</span>(),</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">predicted_return_rate =</span></span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>      <span class="fu">round</span>(<span class="fu">mean</span>(predicted_return) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>),</span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">actual_return_rate =</span></span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">round</span>(<span class="fu">mean</span>(retained) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>),</span>
+<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">mean_customer_value =</span></span>
+<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>      <span class="fu">round</span>(<span class="fu">mean</span>(monetary), <span class="dv">2</span>),</span>
+<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb50-12"><a href="#cb50-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb50-13"><a href="#cb50-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-14"><a href="#cb50-14" aria-hidden="true" tabindex="-1"></a>segment_predictions</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 5
+  segment customers predicted_return_rate actual_return_rate mean_customer_value
+  &lt;chr&gt;       &lt;int&gt;                 &lt;dbl&gt;              &lt;dbl&gt;               &lt;dbl&gt;
+1 High-V…       645                  98.4               98.8               127. 
+2 Infreq…       126                  75.7               75.4                70.0
+3 Lapsed…       295                  56.5               57.6                11.1
+4 Occasi…      1118                  85.5               85.1                33.9
+5 VIP Lo…       144                  99.9               99.3               284. </code></pre>
+</div>
+</div>
+<p>The final predicted return rates ranged from approximately <strong>56.5% for Lapsed Low-Engagement Customers</strong> to <strong>99.9% for VIP Loyal Customers</strong>. These probabilities were combined with historical customer value and segment characteristics to inform the marketing budget allocation.</p>
+</section>
+</section>
+<section id="conclusion" class="level1">
+<h1>Conclusion</h1>
+<p>This analysis combined customer segmentation and predictive modeling to develop a data-driven marketing strategy. PCA reduced six correlated customer-behavior variables to three main dimensions representing overall engagement and value, average basket size, and recency. Together, these components explained approximately 96.9% of the variation in customer behavior.</p>
+<p>K-means clustering identified five distinct customer segments with meaningful differences in value, shopping frequency, recency, and return behavior. Logistic regression then estimated customers’ probabilities of returning during the holdout period. The PCA-based logistic model achieved a test ROC-AUC of approximately 0.800 while reducing the multicollinearity present among the original behavioral variables.</p>
+<p>The final $1 million marketing allocation uses customer value, predicted return probability, and growth opportunity rather than dividing the budget equally or simply targeting customers with the highest predicted return. The largest allocation is directed toward Occasional Customers because they represent the largest segment and have substantial room to increase their engagement and future value. VIP and High-Value Engaged Customers remain important to protect, while Infrequent Large-Basket Customers provide a distinct opportunity to increase shopping frequency. Marketing toward Lapsed Low-Engagement Customers should remain relatively inexpensive unless future testing demonstrates profitable reactivation.</p>
+<p>These recommendations should be treated as an evidence-based starting point rather than proof that marketing will cause additional purchases. A randomized treatment-control experiment within each segment would allow the company to measure incremental purchases, revenue, and return on marketing investment and use those results to improve future budget allocations.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
